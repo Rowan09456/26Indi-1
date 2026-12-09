@@ -38,6 +38,7 @@ add_executable(Final_project)
 target_sources(Final_project PRIVATE
     src/main.c
     ${CMAKE_CURRENT_LIST_DIR}/drivers/hog_gamepad.c
+    ${CMAKE_CURRENT_LIST_DIR}/drivers/gamepad_layout.c
     #${CMAKE_CURRENT_LIST_DIR}/drivers/hog_keyboard_demo.c
 )
 

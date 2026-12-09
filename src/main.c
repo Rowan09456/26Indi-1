@@ -2,7 +2,19 @@
 #include "pico/stdlib.h"
 #include "pico/cyw43_arch.h"
 
-#import "hog_gamepad.h"
+#include "hog_gamepad.h"
+#include "gamepad_layout.h"
+
+/*
+    I normally would not explain what a main file is, but it is worth noting
+    that main is essentially being used as a middleman between gamepad_layout 
+    (which is responsible for data structure and GPIO configuration/operations)
+    and hog_gamepad (which is responsible for Bluetooth gamepad services/operations)
+
+    main is used to initialize these modules and, when needed, exchange data between
+    modules
+*/
+void push_input_report();
 
 int main()
 {
@@ -12,8 +24,6 @@ int main()
         return -1;
     }
 
-    //cyw43_wifi_pm(&cyw43_state, CYW43_NONE_PM);                      // set to address bluetooth flakiness
-
     stdio_init_all();
     sleep_ms(10000);
 
@@ -21,13 +31,20 @@ int main()
 
     sleep_ms(2000);
 
+    gamepad_hog_init();
     gamepad_init();
 
     while (true) {
         //printf("Hello, world!\n");
         cyw43_arch_poll();
-
+        push_input_report();
         tight_loop_contents();
+
+        sleep_ms(8);
     }
     return 0;
+}
+
+void push_input_report(){
+    send_report(grab_gamepad_data());
 }
