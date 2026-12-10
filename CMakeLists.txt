@@ -64,6 +64,7 @@ target_link_libraries(Final_project
         pico_btstack_ble          # For BLE
         pico_btstack_cyw43        # Required for CYW43 Bluetooth integration
         pico_cyw43_arch_none      # Required for Pico W architecture
+        pico_rand
 )
 
 target_compile_definitions(Final_project PRIVATE

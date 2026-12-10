@@ -1,7 +1,6 @@
 #include "pico/stdio.h"
 #include "pico/stdlib.h"
 #include "pico/cyw43_arch.h"
-
 #include "hog_gamepad.h"
 #include "gamepad_layout.h"
 
@@ -37,10 +36,12 @@ int main()
     while (true) {
         //printf("Hello, world!\n");
         cyw43_arch_poll();
-        push_input_report();
         tight_loop_contents();
 
-        sleep_ms(8);
+        //push_input_report();
+        //send_report(one_input());
+        send_report(probe_input());
+        sleep_ms(1000);
     }
     return 0;
 }

@@ -17,6 +17,8 @@
 #include "hog_gamepad.h"
 #include "gamepad_hid.h"
 
+#define INPUT_REPORT_SIZE 7
+
 void packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *packet, uint16_t size);
 
 static btstack_packet_callback_registration_t hci_event_callback_registration;
@@ -192,7 +194,9 @@ void packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *packet, uint
 }
 
 void send_report(uint8_t* report){
-    hids_device_send_input_report(con_handle, report, sizeof(report));
+    if(con_handle != HCI_CON_HANDLE_INVALID){
+        hids_device_send_input_report(con_handle, report, INPUT_REPORT_SIZE);
+    }
 }
 
 
