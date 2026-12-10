@@ -17,11 +17,13 @@
 #include "hog_gamepad.h"
 #include "gamepad_hid.h"
 
+#define INPUT_REPORT_SIZE 7
+
 void packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *packet, uint16_t size);
 
 static btstack_packet_callback_registration_t hci_event_callback_registration;
 static btstack_packet_callback_registration_t sm_event_callback_registration;
-static uint8_t battery = 100;
+//static uint8_t battery = 100;
 static hci_con_handle_t con_handle = HCI_CON_HANDLE_INVALID;
 static uint8_t protocol_mode = 1;
 
@@ -33,7 +35,7 @@ static uint8_t protocol_mode = 1;
 
     D-pad not included in implementation
 */
-const uint8_t hid_descriptor_gamepad[] = {
+static const uint8_t hid_descriptor_gamepad[] = {
     0x05, 0x01,        // Usage Page (Generic Desktop Ctrls)
     0x09, 0x05,        // Usage (Game Pad)
 
@@ -90,7 +92,7 @@ static const uint8_t adv_data[] = {
     Packet handler code structure heavily influenced by V. Hunter Adams' "Building a Bluetooth GATT Server on the Pi Pico W"
     https://vanhunteradams.com/Pico/BLE/GATT_Server.html#A-packet-handler-for-setting-up-and-starting-GAP-advertisements
 
-    Code had been tweaked and built upon to suit gamepad usage. Extra logging had been added to troubleshoot
+    Code had been tweaked and built upon to suit gamepad usage. Extra logging has been added to troubleshoot
     flakiness in bluetooth connection.
 */
 void packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *packet, uint16_t size) {
@@ -184,7 +186,6 @@ void packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *packet, uint
                     break;
             }
             break;
-
         case ATT_EVENT_CAN_SEND_NOW:
             break;
         default:
@@ -192,11 +193,18 @@ void packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *packet, uint
     }
 }
 
+void send_report(uint8_t* report){
+    if(con_handle != HCI_CON_HANDLE_INVALID){
+        hids_device_send_input_report(con_handle, report, INPUT_REPORT_SIZE);
+    }
+}
+
+
 /*
     Configuration influenced by btstack hog_keyboard_demo.c
     https://github.com/bluekitchen/btstack/blob/master/example/hog_keyboard_demo.c
 */
-void gamepad_init(void){
+void gamepad_hog_init(void){
     
     l2cap_init();
 
